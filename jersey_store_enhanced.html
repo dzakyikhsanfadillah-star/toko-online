@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Jersey Store - Toko Jersey Sepak Bola Premium</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  min-height:100vh;padding:20px;
+  color:#222;
+}
+.container{max-width:1200px;margin:0 auto}
+
+/* Header dengan animasi */
+header{
+  background:#fff;padding:30px;border-radius:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+  margin-bottom:30px;text-align:center;
+  animation: slideDown 0.5s ease-out;
+}
+@keyframes slideDown {
+  from { opacity:0; transform:translateY(-20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+h1{
+  color:#667eea;font-size:2.5em;margin-bottom:8px;
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.subtitle{color:#666;font-size:1.05em}
+
+/* Stats banner */
+.stats-banner{
+  display:flex;gap:15px;justify-content:center;margin-top:20px;flex-wrap:wrap;
+}
+.stat-item{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff;padding:12px 24px;border-radius:25px;
+  font-weight:700;font-size:0.95em;
+  box-shadow:0 4px 15px rgba(102,126,234,0.3);
+}
+
+/* Filters dengan hover effect */
+.filters{
+  background:#fff;padding:20px;border-radius:15px;margin-bottom:30px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  display:flex;gap:15px;flex-wrap:wrap;align-items:center;
+  animation: fadeIn 0.6s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+.filter-group{flex:1;min-width:200px}
+.filter-group label{display:block;margin-bottom:6px;color:#333;font-weight:600}
+select,input,textarea{
+  width:100%;padding:10px;border:2px solid #ddd;border-radius:8px;
+  font-size:1em;transition:all .3s;
+}
+select:focus,input:focus,textarea:focus{
+  outline:none;border-color:#667eea;
+  box-shadow:0 0 0 3px rgba(102,126,234,0.1);
+}
+
+/* Products dengan animasi card */
+.products{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:25px;margin-bottom:30px;
+}
+.product-card{
+  background:#fff;border-radius:15px;overflow:hidden;
+  box-shadow:0 5px 20px rgba(0,0,0,0.08);
+  transition:all .3s;display:flex;flex-direction:column;height:100%;
+  animation: scaleIn 0.4s ease-out;
+  animation-fill-mode: both;
+}
+@keyframes scaleIn {
+  from { opacity:0; transform:scale(0.9); }
+  to { opacity:1; transform:scale(1); }
+}
+.product-card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.15);
+}
+.product-image{
+  height:200px;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:3.4em;position:relative;color:#fff;
+  overflow:hidden;
+}
+.product-image::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+  transform:translateX(-100%);
+  transition:transform 0.6s;
+}
+.product-card:hover .product-image::before{
+  transform:translateX(100%);
+}
+.product-badge{
+  position:absolute;top:10px;right:10px;
+  background:#ff6b6b;color:#fff;padding:6px 10px;
+  border-radius:18px;font-weight:700;font-size:.85em;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform:scale(1); }
+  50% { transform:scale(1.05); }
+}
+.product-info{padding:18px;flex:1;display:flex;flex-direction:column}
+.product-team{color:#667eea;font-weight:700;margin-bottom:6px;font-size:1.05em}
+.product-name{font-size:1.15em;margin-bottom:8px;font-weight:700;color:#333}
+.product-price{font-size:1.35em;color:#764ba2;margin-bottom:10px;font-weight:800}
+.product-sizes{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.size-select{
+  padding:8px;border-radius:8px;border:2px solid #ddd;
+  background:#f7f7f7;cursor:pointer;transition:all .2s;
+  font-weight:600;
+}
+.size-select:hover{border-color:#667eea;background:#fff}
+
+/* Button dengan efek gradient */
+.btn-cart{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff;border:none;border-radius:8px;
+  font-weight:700;cursor:pointer;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.btn-cart::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#764ba2,#667eea);
+  opacity:0;transition:opacity .3s;
+}
+.btn-cart:hover::before{opacity:1}
+.btn-cart:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(102,126,234,0.4)}
+.btn-cart span{position:relative;z-index:1}
+
+/* Cart dengan animasi */
+.cart-summary{
+  background:#fff;padding:20px;border-radius:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.15);
+  position:sticky;top:20px;
+  animation: slideLeft 0.5s ease-out;
+}
+@keyframes slideLeft {
+  from { opacity:0; transform:translateX(20px); }
+  to { opacity:1; transform:translateX(0); }
+}
+.cart-title{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:1.25em;margin-bottom:12px;font-weight:700;
+}
+.cart-count{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;animation:bounce 0.5s;
+}
+@keyframes bounce {
+  0%, 100% { transform:scale(1); }
+  50% { transform:scale(1.2); }
+}
+.cart-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid #eee;
+  animation:slideIn 0.3s ease-out;
+}
+@keyframes slideIn {
+  from { opacity:0; transform:translateX(-10px); }
+  to { opacity:1; transform:translateX(0); }
+}
+.cart-item .left{max-width:68%}
+.cart-item .left b{display:block;margin-bottom:6px;color:#333}
+.qty-controls{display:inline-flex;gap:6px;align-items:center}
+.qty-controls button{
+  padding:6px 10px;border-radius:6px;border:2px solid #ddd;
+  background:#fff;cursor:pointer;font-weight:700;
+  transition:all .2s;
+}
+.qty-controls button:hover{
+  background:#667eea;color:#fff;border-color:#667eea;
+}
+.cart-total{
+  font-size:1.4em;color:#764ba2;font-weight:800;
+  margin-top:12px;padding-top:12px;border-top:2px solid #eee;
+}
+.btn-checkout{
+  width:100%;padding:14px;margin-top:12px;
+  background:linear-gradient(135deg,#ff6b6b,#ee5a6f);
+  color:#fff;border:none;border-radius:8px;
+  cursor:pointer;font-weight:700;font-size:1.05em;
+  transition:all .3s;
+}
+.btn-checkout:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(255,107,107,0.4);
+}
+.btn-checkout:disabled{
+  opacity:0.5;cursor:not-allowed;
+}
+
+.empty-cart{text-align:center;color:#999;padding:30px;font-size:1.05em}
+.no-products{
+  grid-column:1/-1;text-align:center;padding:50px;
+  background:#fff;border-radius:15px;color:#666;font-size:1.1em;
+}
+
+/* Modal dengan backdrop blur */
+#checkoutModal{
+  position:fixed;inset:0;display:none;align-items:center;
+  justify-content:center;background:rgba(0,0,0,0.5);
+  z-index:999;backdrop-filter:blur(5px);
+  animation:fadeInModal 0.3s ease-out;
+}
+@keyframes fadeInModal {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+.modal-box{
+  width:95%;max-width:500px;background:#fff;
+  border-radius:15px;padding:25px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  animation:scaleInModal 0.3s ease-out;
+}
+@keyframes scaleInModal {
+  from { transform:scale(0.9); opacity:0; }
+  to { transform:scale(1); opacity:1; }
+}
+.modal-box h3{
+  margin-bottom:18px;font-size:1.5em;
+  color:#667eea;
+}
+.modal-box label{
+  display:block;margin-top:12px;margin-bottom:6px;
+  font-weight:600;color:#333;
+}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{
+  flex:1;padding:12px;border-radius:8px;
+  border:none;cursor:pointer;font-weight:700;
+  transition:all .3s;
+}
+.btn-cancel{background:#eee;color:#333}
+.btn-cancel:hover{background:#ddd}
+.btn-submit{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff;
+}
+.btn-submit:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(102,126,234,0.4);
+}
+
+/* Loading state */
+.loading{
+  text-align:center;padding:40px;color:#667eea;
+  font-size:1.2em;font-weight:600;
+}
+
+/* Responsive */
+@media (max-width:768px){
+  .product-image{height:170px}
+  h1{font-size:2em}
+  .filters{flex-direction:column}
+  .filter-group{width:100%}
+  .stats-banner{flex-direction:column}
+  .stat-item{width:100%;text-align:center}
+}
+@media (max-width:1024px){
+  .container > div{grid-template-columns:1fr!important}
+  .cart-summary{position:static;margin-top:30px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚽ JERSEY STORE</h1>
+    <p class="subtitle">Koleksi Jersey Sepak Bola Premium & Original</p>
+    <div class="stats-banner">
+      <div class="stat-item">✅ 100% Original</div>
+      <div class="stat-item">🚚 Gratis Ongkir</div>
+      <div class="stat-item">💯 Garansi Kualitas</div>
+    </div>
+  </header>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label for="searchInput">🔍 Cari Jersey</label>
+      <input id="searchInput" placeholder="Cari tim atau nama jersey..." />
+    </div>
+    <div class="filter-group">
+      <label for="categoryFilter">📁 Kategori</label>
+      <select id="categoryFilter">
+        <option value="semua">Semua Kategori</option>
+        <option value="home">Home Kit</option>
+        <option value="away">Away Kit</option>
+        <option value="third">Third Kit</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="sortFilter">🔄 Urutkan</label>
+      <select id="sortFilter">
+        <option value="default">Default</option>
+        <option value="price-low">Harga Terendah</option>
+        <option value="price-high">Harga Tertinggi</option>
+        <option value="name">Nama A-Z</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:30px">
+    <div>
+      <div class="products" id="productsContainer"></div>
+    </div>
+
+    <aside class="cart-summary">
+      <div class="cart-title">
+        <div>🛒 Keranjang</div>
+        <div class="cart-count" id="cartCount">0</div>
+      </div>
+      <div id="cartItems"></div>
+      <div class="cart-total" id="cartTotal">Rp 0</div>
+      <button class="btn-checkout" id="btnCheckout">Checkout Sekarang</button>
+    </aside>
+  </div>
+</div>
+
+<div id="checkoutModal" aria-hidden="true">
+  <div class="modal-box">
+    <h3>📝 Form Pembeli</h3>
+    <label>Nama Lengkap *</label>
+    <input id="custName" placeholder="Masukkan nama lengkap..." />
+    <label>Alamat Lengkap *</label>
+    <textarea id="custAddress" placeholder="Masukkan alamat lengkap untuk pengiriman..." style="width:100%;height:90px;resize:vertical"></textarea>
+    <label>No. WhatsApp *</label>
+    <input id="custPhone" type="tel" placeholder="08xx xxxx xxxx" />
+    <label>Upload Bukti Pembayaran (Opsional)</label>
+    <input type="file" id="proof" accept="image/*" />
+    <img id="proofPreview" style="display:none;margin-top:10px;max-width:100%;border-radius:8px;border:2px solid #ddd" />
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCheckout()">Batal</button>
+      <button class="btn-submit" onclick="processOrder()">✅ Proses Pesanan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const products = [
+  { id:1,team:'Real Madrid',name:'Home Kit 2024/25',price:450000,category:'home',sizes:['S','M','L','XL'],badge:'BARU' },
+  { id:2,team:'Barcelona',name:'Home Kit 2024/25',price:450000,category:'home',sizes:['S','M','L','XL'],badge:'BARU' },
+  { id:3,team:'Manchester United',name:'Home Kit 2024/25',price:480000,category:'home',sizes:['M','L','XL'],badge:'POPULER' },
+  { id:4,team:'Liverpool',name:'Home Kit 2024/25',price:480000,category:'home',sizes:['S','M','L','XL'] },
+  { id:5,team:'PSG',name:'Away Kit 2024/25',price:420000,category:'away',sizes:['S','M','L'] },
+  { id:6,team:'Bayern Munich',name:'Home Kit 2024/25',price:470000,category:'home',sizes:['M','L','XL'] },
+  { id:7,team:'Chelsea',name:'Away Kit 2024/25',price:440000,category:'away',sizes:['S','M','L','XL'],badge:'DISKON' },
+  { id:8,team:'Arsenal',name:'Home Kit 2024/25',price:460000,category:'home',sizes:['S','M','L'] },
+  { id:9,team:'Inter Milan',name:'Third Kit 2024/25',price:430000,category:'third',sizes:['M','L','XL'] },
+  { id:10,team:'AC Milan',name:'Home Kit 2024/25',price:450000,category:'home',sizes:['S','M','L','XL'] },
+  { id:11,team:'Juventus',name:'Away Kit 2024/25',price:440000,category:'away',sizes:['M','L','XL'] },
+  { id:12,team:'Manchester City',name:'Home Kit 2024/25',price:490000,category:'home',sizes:['S','M','L','XL'],badge:'BARU' }
+];
+
+let filteredProducts = [...products];
+let cart = [];
+
+function formatRupiah(v){ return 'Rp ' + Number(v).toLocaleString('id-ID'); }
+
+function renderProducts(){
+  const container = document.getElementById('productsContainer');
+  if(filteredProducts.length === 0){
+    container.innerHTML = '<div class="no-products">❌ Tidak ada jersey yang ditemukan</div>';
+    return;
+  }
+  container.innerHTML = filteredProducts.map((p,i) => `
+    <div class="product-card" style="animation-delay:${i*0.05}s">
+      <div class="product-image">
+        👕
+        ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+      </div>
+      <div class="product-info">
+        <div class="product-team">${p.team}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">${formatRupiah(p.price)}</div>
+        <div class="product-sizes">
+          <select id="size-${p.id}" class="size-select">
+            ${p.sizes.map(s=>`<option value="${s}">Size ${s}</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin-top:auto">
+          <button class="btn-cart" onclick="addToCart(${p.id})"><span>🛒 Tambah ke Keranjang</span></button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(productId){
+  const product = products.find(p=>p.id===productId);
+  const size = document.getElementById(`size-${productId}`).value;
+  const existing = cart.find(i=>i.id===productId && i.size===size);
+  if(existing){
+    existing.quantity++;
+  }else{
+    cart.push({ id:product.id, name:product.name, team:product.team, price:product.price, size:size, quantity:1 });
+  }
+  updateCart();
+  
+  // Animasi count
+  const countEl = document.getElementById('cartCount');
+  countEl.style.animation = 'none';
+  setTimeout(()=>{ countEl.style.animation = 'bounce 0.5s'; },10);
+}
+
+function removeFromCart(index){
+  cart.splice(index,1);
+  updateCart();
+}
+
+function changeQty(index, delta){
+  cart[index].quantity += delta;
+  if(cart[index].quantity < 1) cart[index].quantity = 1;
+  updateCart();
+}
+
+function updateCart(){
+  const itemsEl = document.getElementById('cartItems');
+  const countEl = document.getElementById('cartCount');
+  const totalEl = document.getElementById('cartTotal');
+
+  if(cart.length === 0){
+    itemsEl.innerHTML = '<div class="empty-cart">🛒 Keranjang masih kosong<br><small>Yuk, pilih jersey favorit kamu!</small></div>';
+    countEl.textContent = 0;
+    totalEl.textContent = formatRupiah(0);
+    return;
+  }
+
+  itemsEl.innerHTML = cart.map((item, idx)=>`
+    <div class="cart-item">
+      <div class="left">
+        <b>${item.team}</b>
+        <div style="font-size:.88em;color:#666;margin-top:2px">${item.name}</div>
+        <div style="font-size:.88em;color:#764ba2;font-weight:600;margin-top:4px">Size: ${item.size} • ${formatRupiah(item.price)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="qty-controls">
+          <button onclick="changeQty(${idx}, -1)">−</button>
+          <div style="min-width:30px;text-align:center;font-weight:700">${item.quantity}</div>
+          <button onclick="changeQty(${idx}, 1)">+</button>
+        </div>
+        <div style="margin-top:8px">
+          <button style="background:#ff6b6b;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.85em;font-weight:600;transition:all .2s" 
+          onmouseover="this.style.background='#ee5a6f'" 
+          onmouseout="this.style.background='#ff6b6b'"
+          onclick="removeFromCart(${idx})">🗑️ Hapus</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const totalItems = cart.reduce((s,i)=>s+i.quantity,0);
+  const totalPrice = cart.reduce((s,i)=>s + i.price * i.quantity,0);
+
+  countEl.textContent = totalItems;
+  totalEl.textContent = 'Total: ' + formatRupiah(totalPrice);
+}
+
+function filterProducts(){
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const category = document.getElementById('categoryFilter').value;
+  const sort = document.getElementById('sortFilter').value;
+
+  filteredProducts = products.filter(p=>{
+    const matchSearch = p.team.toLowerCase().includes(searchTerm) || p.name.toLowerCase().includes(searchTerm);
+    const matchCategory = category === 'semua' || p.category === category;
+    return matchSearch && matchCategory;
+  });
+
+  if(sort === 'price-low') filteredProducts.sort((a,b)=>a.price-b.price);
+  else if(sort === 'price-high') filteredProducts.sort((a,b)=>b.price-a.price);
+  else if(sort === 'name') filteredProducts.sort((a,b)=>a.team.localeCompare(b.team));
+
+  renderProducts();
+}
+
+document.getElementById('btnCheckout').addEventListener('click', openCheckout);
+
+function openCheckout(){
+  if(cart.length === 0){ 
+    alert('🛒 Keranjang masih kosong!\nSilakan pilih jersey terlebih dahulu.'); 
+    return; 
+  }
+  document.getElementById('checkoutModal').style.display = 'flex';
+}
+
+function closeCheckout(){
+  document.getElementById('checkoutModal').style.display = 'none';
+}
+
+document.getElementById('proof').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  const img = document.getElementById('proofPreview');
+  if(!file){ img.style.display='none'; img.src=''; return; }
+  const reader = new FileReader();
+  reader.onload = (ev)=>{ img.src = ev.target.result; img.style.display='block'; }
+  reader.readAsDataURL(file);
+});
+
+function processOrder(){
+  const name = document.getElementById('custName').value.trim();
+  const address = document.getElementById('custAddress').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+
+  if(!name || !address || !phone){ 
+    alert('⚠️ Mohon lengkapi semua data yang bertanda *'); 
+    return; 
+  }
+
+  const total = cart.reduce((s,i)=>s + i.price * i.quantity, 0);
+  const itemsText = cart.map(i=>`• ${i.quantity}x ${i.team} - ${i.name} (Size ${i.size})\n  ${formatRupiah(i.price*i.quantity)}`).join('\n');
+
+  const message = `✅ *PESANAN BARU - JERSEY STORE*\n\n` +
+    `👤 *Nama:* ${name}\n` +
+    `📍 *Alamat:* ${address}\n` +
+    `📱 *No. WA:* ${phone}\n\n` +
+    `🛒 *Detail Pesanan:*\n${itemsText}\n\n` +
+    `💰 *TOTAL: ${formatRupiah(total)}*\n\n` +
+    `Terima kasih sudah berbelanja di Jersey Store! 🎉`;
+
+  alert(message);
+
+  // Reset
+  cart = [];
+  updateCart();
+  document.getElementById('custName').value = '';
+  document.getElementById('custAddress').value = '';
+  document.getElementById('custPhone').value = '';
+  document.getElementById('proof').value = '';
+  document.getElementById('proofPreview').style.display = 'none';
+  closeCheckout();
+}
+
+document.getElementById('searchInput').addEventListener('input', filterProducts);
+document.getElementById('categoryFilter').addEventListener('change', filterProducts);
+document.getElementById('sortFilter').addEventListener('change', filterProducts);
+
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
